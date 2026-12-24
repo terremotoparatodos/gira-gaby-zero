@@ -11,8 +11,7 @@
   // ---------- Emblema: aro con su nombre y, en el centro, la foto o una guitarra ----------
   function dibujarAro(R) {
     const c = lienzo(R * 2, R * 2), x = c.getContext('2d'); x.translate(R, R);
-    x.beginPath(); x.arc(0, 0, R * 0.985, 0, 7); x.arc(0, 0, R * 0.74, 0, 7, true); x.fillStyle = NEGRO; x.fill();
-    x.strokeStyle = CREMA; for (const [r, w] of [[0.97, 0.022], [0.75, 0.022]]) { x.lineWidth = R * w; x.beginPath(); x.arc(0, 0, R * r, 0, 7); x.stroke(); }
+    for (const [r, w, color] of [[0.8625, 0.245, NEGRO], [0.97, 0.022, CREMA], [0.75, 0.022, CREMA]]) { x.strokeStyle = color; x.lineWidth = R * w; x.beginPath(); x.arc(0, 0, R * r, 0, 7); x.closePath(); x.stroke(); }
     x.fillStyle = CREMA; x.font = `${R * 0.155}px ${TITULO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
     const letras = [...'GABY ZERO • GABY ZERO • GABY ZERO • '], anchos = letras.map(l => x.measureText(l).width + R * 0.012), total = anchos.reduce((a, b) => a + b, 0);
     let a = 0; letras.forEach((l, i) => { const paso = anchos[i] / total * Math.PI * 2; x.save(); x.rotate(a + paso / 2); x.fillText(l, 0, -R * 0.855); x.restore(); a += paso; });
