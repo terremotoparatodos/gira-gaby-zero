@@ -1,7 +1,7 @@
 // Una canción en curso: audio, reloj, dedos, teclado y pausa. La interfaz recibe los avisos.
 (function () {
   const VISTA = { facil: 2.3, normal: 1.95, dificil: 1.55, propia: 1.8 }, TECLAS = { KeyA: 0, KeyS: 1, KeyD: 2, KeyF: 3, KeyG: 4, Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4 };
-  const auto = location.hash === '#auto';           // toca solo: sirve para probar la sincronía
+  const auto = new URLSearchParams(location.hash.slice(1)).has('auto');           // toca solo: sirve para probar la sincronía
   let ctx, salida, j = null, dif = null, retraso = 0, raf = 0;
 
   // Hay que llamarlo dentro del toque: iOS no deja sonar nada si no.
@@ -24,14 +24,14 @@
   const momento = e => { const a = performance.now(); return Math.abs(a - e.timeStamp) < 500 ? e.timeStamp : a; };
 
   function sonar(desde) {
-    const src = ctx.createBufferSource(); src.buffer = j.buffer; src.connect(salida); salida.gain.cancelScheduledValues(0); salida.gain.setValueAtTime(1, ctx.currentTime);
+    const src = ctx.createBufferSource(); src.buffer = j.buffer; src.connect(salida); salida.gain.cancelScheduledValues(0); salida.gain.setValueAtTime(j.volumen || 1, ctx.currentTime);
     const ya = ctx.currentTime + 0.08; j.cero = ya - desde; if (desde < 0) src.start(j.cero); else src.start(ya, desde); j.src = src; dif = null; retraso = Math.min(0.4, ctx.outputLatency || ctx.baseLatency || 0); medirReloj();
   }
   const callar = () => { if (j && j.src) { const s = j.src; j.src = null; s.stop(); s.disconnect(); } };
 
   // op: { canvas, buffer, notas, pulsos, nivel, clave, ajuste, margen, grabando, alCuadro, alPausar, alTerminar, alAcertar }
   async function empezar(op) {
-    detener(); await despierto(); const partida = new Motor.Partida(op.notas, op.nivel);
+    detener(); await despierto(); if (op.sigue && !op.sigue()) return; const partida = new Motor.Partida(op.notas, op.nivel);
     j = { ...op, partida, pausa: false, pulsadas: [], dedos: new Map(), efectos: [], iPulso: 0, vista: VISTA[op.clave], tomas: [], abiertas: {} };
     Escena.medir(op.canvas, op.nivel.carriles, op.margen()); sonar(-2.6); raf = requestAnimationFrame(cuadro);
   }

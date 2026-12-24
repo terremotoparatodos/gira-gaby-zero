@@ -42,8 +42,9 @@
     return c;
   }
   // Foto en dos tonos (negro y crema), como la gráfica del disco. A mano porque Safari no soporta ctx.filter.
-  function ponerFoto(img) {
+  function ponerFoto(img, tal) {
     if (!img) foto = null;
+    else if (tal) foto = img;   // el retrato oficial ya viene con su gráfica
     else {
       const L = 520, c = lienzo(L, L), x = c.getContext('2d'), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, e = L / Math.min(w, h);
       x.drawImage(img, (L - w * e) / 2, Math.min(0, (L - h * e) * 0.3), w * e, h * e);

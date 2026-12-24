@@ -12,13 +12,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gaby Zero">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Russo+One&family=Saira+Semi+Condensed:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=2">
 </head>
 <body>
 <div id="margenes" aria-hidden="true"></div>
@@ -48,9 +47,10 @@
     <p id="g-estado"></p>
     <ol id="fechas"></ol>
     <p id="g-texto" aria-live="polite"></p>
+    <img id="g-foto" alt="" hidden>
   </section>
 
-  <p id="pista-ios" hidden><strong>En el iPhone:</strong> tocá Compartir y después «Agregar a inicio». Abrilo desde ese ícono antes de cargar canciones: se ve a pantalla completa y quedan guardadas.</p>
+  <p id="pista-ios" hidden><strong>En el iPhone:</strong> tocá Compartir y después «Agregar a inicio». Abrilo siempre desde ese ícono: se ve a pantalla completa y guarda las canciones y los récords.</p>
   <button type="button" class="secundario" id="b-ajustes">Ajustes</button>
 </main>
 
@@ -73,6 +73,7 @@
 </dialog>
 
 <dialog id="d-final" aria-labelledby="t-final">
+  <img id="f-foto" alt="" hidden>
   <h2 id="t-final"></h2>
   <p id="f-tema"></p>
   <p id="f-estrellas" role="img"></p>
@@ -93,8 +94,10 @@
 
 <dialog id="d-canciones" class="hoja" aria-labelledby="t-canciones">
   <div class="barra"><h2 id="t-canciones">Canciones</h2><button type="button" class="cerrar" data-cerrar>Listo</button></div>
-  <p>Elegí los archivos de audio que tengas en el teléfono: MP3, M4A, WAV o FLAC. El juego los escucha y arma las notas. No se suben a internet.</p>
+  <p>Elegí los archivos de audio que tengas en el teléfono: MP3, M4A, WAV o FLAC. El juego los escucha y arma las notas. Quedan en el teléfono, no se suben.</p>
   <label class="principal boton-archivo">Elegir archivos<input type="file" id="i-audio" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple></label>
+  <button type="button" class="secundario" id="b-bajar" hidden></button>
+  <form id="c-codigo"><label class="campo">¿Te pasaron un código?<input id="i-codigo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" required></label><button class="secundario">Traer las canciones</button></form>
   <p id="c-estado" role="status"></p>
   <div id="c-lista"></div>
   <details id="c-faltan"><summary></summary><p>Si el tema se llama igual, el juego lo reconoce y lo pone en su disco.</p><div></div></details>
@@ -117,13 +120,14 @@
   <div class="deslizar"><input type="range" id="i-ajuste" min="-150" max="350" step="5"><output id="o-ajuste" for="i-ajuste"></output></div>
 </dialog>
 
-<script src="js/analisis.js"></script>
-<script src="js/demo.js"></script>
-<script src="js/catalogo.js"></script>
-<script src="js/motor.js"></script>
-<script src="js/almacen.js"></script>
-<script src="js/escena.js"></script>
-<script src="js/juego.js"></script>
-<script src="js/app.js"></script>
+<script src="js/analisis.js?v=2"></script>
+<script src="js/demo.js?v=2"></script>
+<script src="js/catalogo.js?v=2"></script>
+<script src="js/motor.js?v=2"></script>
+<script src="js/almacen.js?v=2"></script>
+<script src="js/musica.js?v=2"></script>
+<script src="js/escena.js?v=2"></script>
+<script src="js/juego.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

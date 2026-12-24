@@ -64,6 +64,7 @@ h1 { font-size: clamp(2.7rem, 14vw, 4rem); text-transform: uppercase; }
 #fechas .abierta button { color: var(--crema); font-weight: 600; } #fechas .abierta button::before { background: var(--rojo-vivo); border-color: var(--crema); }
 #fechas [aria-pressed=true]::before { box-shadow: 0 0 0 4px rgba(255, 179, 71, .85); }
 #g-texto { min-height: 4.4em; margin-top: 6px; } #g-texto strong { display: block; font: 400 1.15rem var(--titulo); }
+#g-foto { display: block; width: 100%; height: auto; margin-top: 10px; border: 3px solid var(--crema); }
 #pista-ios { padding: 12px 14px; border: 2px dashed rgba(234, 223, 196, .45); }
 
 /* Juego */
@@ -88,6 +89,12 @@ dialog h2 { font-size: 1.75rem; }
 #p-tema, #f-tema { color: var(--tenue); }
 #f-estrellas { font-size: 2.7rem; line-height: 1; letter-spacing: 3px; color: #ffc34d; } #f-estrellas span { color: #54453c; }
 #f-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } #f-datos dt { order: 2; font-size: .9rem; color: var(--tenue); } #f-datos dd { margin: 0; font: 400 1.35rem var(--titulo); } #f-datos div { display: grid; }
+#f-foto { display: block; width: calc(100% + 40px); height: min(33vh, 290px); margin: -24px -20px 4px; object-fit: cover; object-position: 50% 0; background: var(--rojo); }
+@media (orientation: landscape) and (max-height: 500px) {
+  #d-final:has(#f-foto:not([hidden])) { width: min(92vw, 640px); padding-left: 250px; }
+  #f-foto { position: absolute; top: 0; left: 0; width: 230px; height: 100%; margin: 0; }
+}
+#c-codigo { display: grid; gap: 8px; }
 #f-fecha { padding: 12px; background: var(--rojo); color: #fff6e2; } #f-fecha strong { display: block; font: 400 1.1rem var(--titulo); }
 #f-ajuste { display: grid; gap: 8px; }
 .hoja { width: 100%; max-width: 560px; height: 100dvh; max-height: none; margin: 0 auto; padding: 0 16px calc(env(safe-area-inset-bottom) + 28px); border: 0; border-radius: 0; }
