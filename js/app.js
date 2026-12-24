@@ -14,12 +14,12 @@
   const margen = () => { const s = getComputedStyle($('#margenes')); return { arriba: parseFloat(s.paddingTop), der: parseFloat(s.paddingRight), abajo: parseFloat(s.paddingBottom), izq: parseFloat(s.paddingLeft) }; };
 
   // ---------- Inicio ----------
-  const grupo = c => [c.banda, c.disco].filter(Boolean).join(' · ') || 'Otras canciones';
+  const grupo = c => c.banda || 'Otras canciones';
   function pintarLista() {
     let g = null; $('#lista').replaceChildren(...canciones.flatMap(c => {
       const r = nuevo('input', { type: 'radio', name: 'tema', value: c.id, checked: c.id === cancion().id }), n = mejor(c), e = nuevo('span', { className: 'est', textContent: n ? estrellas(n) : '' }); if (n) { e.setAttribute('role', 'img'); e.setAttribute('aria-label', n + ' de 5 estrellas'); }
       r.onchange = () => { sel = c.id; Almacen.anotar('sel', sel); pintarNiveles(); };
-      r.setAttribute('aria-label', `${c.titulo}, ${grupo(c)}`); const fila = nuevo('label', {}, r, nuevo('b', { textContent: c.titulo }), e);
+      r.setAttribute('aria-label', [c.titulo, grupo(c), c.disco].filter(Boolean).join(', ')); const fila = nuevo('label', {}, r, nuevo('b', { textContent: c.titulo }), c.disco ? nuevo('small', { textContent: c.disco }) : '', e);
       if (grupo(c) === g) return [fila]; g = grupo(c); return [nuevo('h3', { textContent: g }), fila];
     }));
     pintarNota(); pintarNiveles();
@@ -116,8 +116,8 @@
       if (c.archivo && !c.remoto) { const b = nuevo('button', { type: 'button', className: 'secundario', textContent: 'Borrar canción' }); let seguro = false; b.onclick = async () => { if (!seguro) { seguro = true; b.textContent = 'Tocá otra vez para borrarla'; setTimeout(() => { seguro = false; b.textContent = 'Borrar canción'; }, 4000); return; } await Almacen.borrar(c.id); canciones = canciones.filter(x => x !== c); if (cache?.id === c.id) cache = null; pintarTodo(); }; d.append(b); }
       return d;
     }));
-    pintarBajar(); const tengo = new Set(canciones.filter(c => !/^Demos/.test(c.disco)).map(c => Catalogo.plano(c.titulo))), faltan = Catalogo.DISCOS.map(d => ({ ...d, temas: d.temas.filter(t => !tengo.has(Catalogo.plano(t))) })).filter(d => d.temas.length);
-    $('#c-faltan').hidden = !faltan.length; $('#c-faltan summary').textContent = `Temas de la discografía que faltan (${faltan.reduce((s, d) => s + d.temas.length, 0)})`;
+    pintarBajar(); const tengo = new Set(canciones.filter(c => !/^Demo/.test(c.disco)).map(c => Catalogo.plano(c.titulo))), faltan = Catalogo.DISCOS.map(d => ({ ...d, temas: d.temas.filter(t => !tengo.has(Catalogo.plano(t))) })).filter(d => d.temas.length);
+    $('#c-faltan').hidden = !faltan.length || canciones.some(c => c.remoto); $('#c-faltan summary').textContent = `Temas de la discografía que faltan (${faltan.reduce((s, d) => s + d.temas.length, 0)})`;
     $('#c-faltan div').replaceChildren(...faltan.map(d => nuevo('div', { className: 'disco' }, nuevo('strong', { textContent: `${d.disco}, ${d.banda} (${d.anio})` }), nuevo('span', { textContent: d.temas.join(', ') + '. ' }), nuevo('a', { href: d.link, target: '_blank', rel: 'noopener', textContent: d.bajable ? 'Ver en el SoundCloud de la banda' : 'Escuchar el disco' }))));
   }
   // ---------- Canciones que ya vienen en la web ----------
@@ -127,7 +127,7 @@
       const v = hay.get(n.id); if (v && Object.keys(n).every(k => JSON.stringify(v[k]) === JSON.stringify(n[k]))) continue;   // al día: no se reescribe el audio guardado
       await Almacen.guardar(v?.remoto?.archivo === n.remoto.archivo ? { ...v, ...n } : { ...n, archivo: null, records: v?.records || {} });
     }
-    for (const c of hay.values()) if (c.remoto && !c.archivo && !x.canciones.some(n => n.id === c.id)) await Almacen.borrar(c.id);
+    for (const c of hay.values()) if (c.remoto && !x.canciones.some(n => n.id === c.id)) await Almacen.borrar(c.id);   // lo que se sacó de la web también se va del teléfono
     await Almacen.anotar('codigo', Musica.limpiar(codigo)); await leerCanciones(); return x;
   }
   async function traerFotos(lista) {

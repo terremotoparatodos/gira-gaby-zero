@@ -10,7 +10,11 @@
     { banda: 'Killertrip', disco: 'Rockódromo', anio: 2012, link: SC + 'sets/killertrip-rockodromo', bajable: true,
       temas: ['Buscando el milagro', 'Volando bajo', 'Pateando puertas', 'En tu honor', 'Respirar', 'Sin domar', 'Vas muy mal', 'Vienen por vos', 'Que griten', 'Actitud'] },
     { banda: 'Killertrip', disco: 'Okitsuka', anio: 2013, link: 'https://www.youtube.com/playlist?list=PL6ktkj3l5n8PPc-KZNYzeNvpJutZpBHtl', temas: ['Cuz I love you', 'Screaming hunger', 'Ella'] },
-    { banda: 'Coverheads', disco: '1000 Vidas', anio: 2017, link: 'https://open.spotify.com/album/3iLVJcqqq0TNMzUsv5LE0D', temas: ['Billy The Kid', 'Que me queda', 'Creo en milagros', 'Cada vez que te vas', 'Juego cruel', 'Leni', 'Siglos', 'Dos planetas'] },
+    { banda: 'Coverheads', disco: 'Rock Cinco Estrellas', anio: 2012, link: 'https://open.spotify.com/album/0i7T6jXbwDT85iT2Vis06i',
+      temas: ['Mujer de fuego', 'Nunca será', 'Creo en milagros', 'Qué me queda', 'Juego cruel', 'Flores muertas', 'Rebel Yell', 'Acá tenés', 'Dame tu amor', 'Helter Skelter', 'Qué hacés por dinero, nena', 'No te vayas mal'] },
+    { banda: 'Coverheads', disco: '1000 Vidas', anio: 2016, link: 'https://open.spotify.com/album/3iLVJcqqq0TNMzUsv5LE0D',
+      temas: ['Mil vidas', 'Amadeus', 'Billy The Kid', 'M.O.B.Y.', 'Solo vos (sabés)', 'Cada vez que te vas', 'Prisión', 'No golpees a mi puerta', 'Hombre sin nombre', 'El lugar más extraño', 'No voy a soltar', 'S.O.A.'] },
+    { banda: 'Coverheads', disco: 'Singles', anio: '2019 a 2022', link: 'https://open.spotify.com/artist/4QtHE540B0R3NREWskQJcA', temas: ['Leni', 'Siglos', 'Dos planetas'] },
   ];
 
   // Cada fecha se abre al juntar esa cantidad de estrellas.
@@ -26,7 +30,7 @@
     { estrellas: 14, anio: 2009, titulo: 'Pretexto', texto: 'Killertrip graba su primer disco. «Brujas» es el primer corte.' },
     { estrellas: 17, anio: 2012, titulo: 'Rockódromo', foto: 'volando', pie: 'Gaby Zero en el video de «Volando bajo»', texto: 'Segundo disco de Killertrip, con «Volando bajo» como primer corte.' },
     { estrellas: 20, anio: 2015, titulo: 'San Pablo, con Slash', foto: 'sanpablo', pie: 'El show de San Pablo, el 22 de marzo de 2015', texto: 'De gira por Sudamérica en la banda de Gilby Clarke. El 22 de marzo, Slash sube a tocar con ustedes.' },
-    { estrellas: 23, anio: 2017, titulo: '1000 Vidas', foto: 'roxy', pie: 'Gaby Zero, Hernán Cotelo y Dukke en el Roxy Live, en 2017', texto: 'Coverheads saca un disco de canciones propias. Y en el Roxy Live vuelven a compartir escenario con Hernán y Dukke.' },
+    { estrellas: 23, anio: 2016, titulo: '1000 Vidas', foto: 'roxy', pie: 'Gaby Zero, Hernán Cotelo y Dukke en el Roxy Live, en 2017', texto: 'En diciembre, Coverheads saca un disco de canciones propias. Y al año siguiente, en el Roxy Live, vuelven a compartir escenario con Hernán y Dukke.' },
     { estrellas: 26, anio: 2019, titulo: 'GEBA, con Slash', texto: 'Coverheads toca en el show de Slash en Buenos Aires.' },
   ];
 

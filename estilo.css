@@ -37,7 +37,8 @@ h1 { font-size: clamp(2.7rem, 14vw, 4rem); text-transform: uppercase; }
 #lista input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
 #lista b { font: 400 1.22rem/1.12 var(--mano); overflow-wrap: anywhere; }
 #lista h3 { margin: 16px 15px 3px; padding-bottom: 4px; color: #5e4d3e; font-size: .95rem; font-weight: 400; border-bottom: 2px solid rgba(94, 77, 62, .28); }
-#lista .est { grid-column: 2; font-size: .98rem; color: var(--rojo); white-space: nowrap; }
+#lista small { grid-column: 1; font-size: .86rem; line-height: 1.2; color: #5e4d3e; }
+#lista .est { grid-column: 2; grid-row: 1 / span 2; font-size: .98rem; color: var(--rojo); white-space: nowrap; }
 #lista label:has(:checked) { border-color: var(--rojo); border-radius: 255px 18px 225px 20px / 20px 225px 18px 255px; }
 #lista label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 1px; }
 #vacio { margin: 8px 6px; color: #4b3d31; }
