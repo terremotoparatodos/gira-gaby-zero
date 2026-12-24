@@ -1,6 +1,6 @@
-// node pruebas/reglas.mjs — reglas del juego, reconocimiento de temas, etiquetas y archivo para llevar.
-import assert from 'node:assert/strict';
-import '../js/motor.js'; import '../js/catalogo.js'; import '../js/almacen.js';
+// node pruebas/reglas.mjs — reglas del juego, tabla de récords, letra, reconocimiento de temas, etiquetas y archivo para llevar.
+import assert from 'node:assert/strict'; import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import '../js/motor.js'; import '../js/catalogo.js'; import '../js/almacen.js'; import '../js/letra.js'; import '../js/records.js';
 const { Partida } = Motor, nivel = { ventana: 0.1 };
 { const p = new Partida(Array.from({ length: 40 }, (_, i) => ({ t: i, c: i % 3, d: 0 })), nivel);
   for (let i = 0; i < 40; i++) { p.avanzar(i); assert.equal(p.tocar(i % 3, i + 0.03).tipo, 'perfecta'); if (i === 19) assert(p.puedeSolo); }
@@ -12,6 +12,20 @@ const { Partida } = Motor, nivel = { ventana: 0.1 };
 { const larga = s => { const p = new Partida([{ t: 1, c: 0, d: 2 }], nivel); p.tocar(0, 1); for (let t = 1; t < s; t += 0.016) p.avanzar(t); p.soltar(0, s); p.avanzar(5); return Math.round(p.puntos); };
   assert.equal(larga(2), 200); assert.equal(larga(4), 300, 'no suma más allá del final'); }
 { const p = new Partida([], nivel); p.energia = 0.5; assert(p.activarSolo()); assert.equal(p.factor, 2); p.avanzar(0); p.avanzar(9); assert(!p.enSolo); assert.equal(p.estrellas, 0); }
+// Récords
+{ const c = { id: 'x', titulo: 'Tema', banda: 'ZERO', records: {}, notas: { niveles: { facil: Array.from({ length: 100 }, (_, i) => ({ t: i, c: 0, d: 0 })) } } }, de = () => Records.tabla(c, 'facil'), baja = t => t.every((x, i) => !i || t[i - 1].puntos >= x.puntos);
+  assert.equal(de().length, 10); assert(de().every(x => x.casa) && baja(de())); assert.equal(de()[0].nombre, 'ZERO', 'la banda del tema arranca primera'); assert.equal(Records.puesto(c, 'facil', 0), 0);
+  for (let i = 1; i <= 10; i++) { assert(Records.puesto(c, 'facil', i) > 0, 'los primeros diez entran siempre'); const x = Records.anotar(c, 'facil', { puntos: i, fecha: i }); assert.equal(x.nombre, Records.ANONIMO); x.nombre = 'N' + i; assert(de().some(y => y.nombre === 'N' + i), 'el nombre se puede poner después'); assert.equal(de().length, 10); assert(baja(de())); }
+  assert(!de().some(x => x.casa)); assert.equal(Records.puesto(c, 'facil', 1), 0, 'empatar con el último no alcanza'); assert.equal(Records.anotar(c, 'facil', { puntos: 1, fecha: 11 }), null); assert.equal(Records.puesto(c, 'facil', 2), 10); assert.equal(Records.puesto(c, 'facil', 999), 1);
+  assert(Records.tabla(c, 'normal').every(x => x.casa), 'cada nivel tiene su tabla'); assert.deepEqual(Records.recientes([c], 2), ['N10', 'N9']); assert.equal(Records.general([c]).length, 10);
+  assert.equal(Records.unir(c.tablas, structuredClone(c.tablas)).facil.length, 10, 'unir dos copias no repite'); assert.equal(Records.unir({ facil: [{ puntos: 5, fecha: 1 }] }, { facil: [{ puntos: 9, fecha: 2 }], normal: [{ puntos: 1, fecha: 3 }] }).facil[0].puntos, 9); }
+{ const v = { id: 'v', banda: 'Roll', records: { facil: { puntos: 5000 } } }; assert(Records.tabla(v, 'facil').some(x => x.nombre === Records.ANONIMO && x.puntos === 5000), 'un récord de la versión anterior no se pierde'); }
+assert.equal(Records.limpiar('  papá   zero <b>2026'), 'PAPÁ ZERO'); assert.equal(Records.limpiar('Ñandú ★♥♪'), 'ÑANDÚ ★♥♪'); assert.equal(Records.limpiar('😀«»_´'), '');
+// Todo lo que se muestra tiene dibujo en la letra de la máquina.
+{ const falta = (t, de) => { const f = [...new Set(t)].filter(l => !/\s/.test(l) && !Letra.tiene(l)); assert.deepEqual(f, [], 'sin dibujo en ' + de); };
+  falta(JSON.stringify([Catalogo.DISCOS.map(d => [d.disco, d.banda, d.temas]), Catalogo.GIRA.map(f => [f.titulo, f.texto, f.pie])]).replace(/[[\]{}\\]/g, ''), 'el catálogo'); falta(readFileSync('index.html', 'utf8').replace(/<script[^]*?<\/script>|<head[^]*?<\/head>|<[^>]+>/g, ''), 'la página');
+  for (const f of readdirSync('js')) falta([...readFileSync('js/' + f, 'utf8').replace(/\/\/ .*/g, '')].filter(l => l > '\x7f' && !'…'.includes(l)).join(''), f);
+  if (existsSync('privado/canciones.json')) falta(JSON.parse(readFileSync('privado/canciones.json', 'utf8')).map(c => [c.titulo, c.banda, c.disco].join('')).join(''), 'los títulos'); }
 const r = (a, e) => { const x = Catalogo.reconocer(a, e); return [x.titulo, x.banda, x.disco].join('|'); };
 assert.equal(r('KILLERTRIP - Ramiro - 03 - Pretexto (demo).mp3'), 'Pretexto (demo)|Killertrip|Demos');
 assert.equal(r('KILLERTRIP - Marcelo - 04 - White dragon (demo).mp3'), 'White dragon (demo)|Killertrip|Demos');

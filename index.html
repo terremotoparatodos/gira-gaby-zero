@@ -6,128 +6,166 @@
 <title>Gaby Zero: la gira</title>
 <meta name="description" content="Un juego de guitarra con las canciones de Gaby Zero.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#160607">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gaby Zero">
 <meta name="format-detection" content="telephone=no">
-<link rel="icon" href="iconos/icono-192.png">
-<link rel="apple-touch-icon" href="iconos/icono-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Russo+One&family=Saira+Semi+Condensed:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="icon" href="iconos/icono-192.png?v=7">
+<link rel="apple-touch-icon" href="iconos/icono-180.png?v=7">
+<link rel="preload" href="letra.woff2?v=7" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body>
 <div id="margenes" aria-hidden="true"></div>
+<div id="vidrio"><canvas id="lienzo" aria-hidden="true"></canvas></div>
 
-<main id="inicio">
-  <header class="tapa">
-    <div class="emblema" aria-hidden="true"><canvas id="aro" width="560" height="560"></canvas><canvas id="centro" width="560" height="560"></canvas></div>
-    <h1>Gaby Zero</h1>
-    <p class="rol">Guitarra líder y coros</p>
-  </header>
-
-  <form id="elegir">
-    <section class="papel" aria-labelledby="t-lista">
-      <h2 id="t-lista">Lista de temas</h2>
-      <div id="lista" role="radiogroup" aria-labelledby="t-lista"></div>
-      <p id="vacio" hidden>Por ahora está solo la prueba de sonido. Sumá canciones desde los archivos del teléfono.</p>
-      <button type="button" class="marcador" id="b-canciones">Sumar canciones</button>
-    </section>
-    <div class="tocar">
-      <fieldset id="niveles"><legend>Nivel</legend></fieldset>
-      <button class="principal" id="b-tocar">¡A tocar!</button>
-    </div>
-  </form>
-
-  <section class="gira" aria-labelledby="t-gira">
-    <h2 id="t-gira">La gira</h2>
-    <p id="g-estado"></p>
-    <ol id="fechas"></ol>
-    <p id="g-texto" aria-live="polite"></p>
-    <img id="g-foto" alt="" hidden>
+<main>
+  <section class="pantalla" id="s-portada">
+    <h1 class="oculto">Gaby Zero: la gira</h1>
+    <button type="button" id="b-ficha"><span class="oculto">Poné una ficha para empezar</span></button>
   </section>
 
-  <p id="pista-ios" hidden><strong>En el iPhone:</strong> tocá Compartir y después «Agregar a inicio». Abrilo siempre desde ese ícono: se ve a pantalla completa y guarda las canciones y los récords.</p>
-  <button type="button" class="secundario" id="b-ajustes">Ajustes</button>
-</main>
+  <section class="pantalla" id="s-temas" aria-labelledby="t-lista" hidden>
+    <form id="elegir">
+      <div class="titulo"><button type="button" class="volver" data-ir="portada" aria-label="Volver a la portada">◀</button><h2 id="t-lista">Elegí un tema</h2><span id="e-total"></span></div>
+      <div id="lista" role="radiogroup" aria-labelledby="t-lista"></div>
+      <div class="tablero">
+        <p id="vacio" role="status" hidden></p>
+        <fieldset id="niveles"><legend class="oculto">Nivel</legend></fieldset>
+        <button class="principal" id="b-tocar">¡A tocar!</button>
+        <nav><button type="button" class="chico" id="b-records">Récords</button><button type="button" class="chico" id="b-gira">La gira</button><button type="button" class="chico" id="b-servicio">Servicio</button></nav>
+      </div>
+    </form>
+  </section>
 
-<section id="juego" hidden aria-label="Juego">
-  <canvas id="pista"></canvas>
-  <div class="hud">
+  <section class="pantalla" id="s-juego" aria-label="Juego" hidden>
     <button type="button" id="b-pausa" aria-label="Pausa"><i></i><i></i></button>
-    <div class="marcador-puntos"><strong id="h-puntos">0</strong><span id="h-titulo"></span></div>
-    <div id="h-progreso"><i></i></div>
-  </div>
-  <p id="aviso" role="status"></p>
-</section>
+    <p id="aviso" class="oculto" role="status"></p>
+  </section>
+
+  <section class="pantalla" id="s-final" aria-labelledby="t-final" hidden>
+    <div class="cuerpo">
+      <h2 id="t-final"></h2>
+      <p id="f-tema"></p>
+      <p id="f-estrellas" role="img"></p>
+      <dl id="f-datos"></dl>
+      <p id="f-record" hidden></p>
+      <p id="f-fecha" class="cuadro" hidden></p>
+      <div id="f-ajuste" class="cuadro" hidden><p></p><button type="button" class="chico" id="b-ajustar">Corregir sincronía</button></div>
+    </div>
+    <div class="pie"><button type="button" class="principal" id="f-seguir"></button></div>
+  </section>
+
+  <section class="pantalla" id="s-nombre" aria-labelledby="t-nombre" hidden>
+    <div class="cuerpo">
+      <h2 id="t-nombre">¡Entraste en la tabla!</h2>
+      <p id="n-puesto"></p>
+      <p class="chica">Grabá tu nombre</p>
+      <p id="n-letras" role="img"></p>
+      <p id="n-antes" hidden></p>
+      <div id="n-teclas" role="group" aria-label="Letras"></div>
+    </div>
+    <div class="pie doble"><button type="button" class="secundario" id="n-borrar">Borrar</button><button type="button" class="principal" id="n-fin">Fin</button></div>
+  </section>
+
+  <section class="pantalla" id="s-tabla" aria-labelledby="t-tabla" hidden>
+    <div class="cuerpo">
+      <h2 id="t-tabla">Récords</h2>
+      <p id="b-tema"></p>
+      <div id="b-niveles" role="group" aria-label="Nivel"></div>
+      <ol id="b-lista"></ol>
+    </div>
+    <div class="pie"><button type="button" class="principal" id="b-otra">Otra vez</button><button type="button" class="secundario" id="b-lista-temas">Elegir otro tema</button></div>
+  </section>
+
+  <section class="pantalla" id="s-gira" aria-labelledby="t-gira" hidden>
+    <div class="titulo"><button type="button" class="volver" data-ir="temas" aria-label="Volver a la lista">◀</button><h2 id="t-gira">La gira</h2></div>
+    <div class="cuerpo">
+      <p id="g-estado"></p>
+      <ol id="fechas"></ol>
+      <div class="cuadro" aria-live="polite"><p id="g-texto"></p><canvas id="g-foto" role="img" hidden></canvas></div>
+    </div>
+  </section>
+
+  <section class="pantalla" id="s-servicio" aria-labelledby="t-servicio" hidden>
+    <div class="titulo"><button type="button" class="volver" data-ir="temas" aria-label="Volver a la lista">◀</button><h2 id="t-servicio">Modo servicio</h2></div>
+    <div class="cuerpo">
+      <h3><label for="i-ajuste">Sincronía</label><output id="o-ajuste" for="i-ajuste"></output></h3>
+      <input type="range" id="i-ajuste" min="-150" max="350" step="5">
+      <p>Si las púas llegan antes que el sonido, subí el valor. Con auriculares Bluetooth suele hacer falta.</p>
+      <h3>Sonidos de la máquina</h3>
+      <button type="button" class="secundario" id="b-sonidos" aria-pressed="true"></button>
+      <h3>Canciones</h3>
+      <button type="button" class="secundario" id="b-canciones">Sumar o guardar canciones</button>
+      <h3>Empezar de cero</h3>
+      <button type="button" class="secundario" id="b-cero">Borrar récords y estrellas</button>
+      <p id="pista-ios" class="cuadro" hidden>En el iPhone: tocá Compartir y después «Agregar a inicio». Abrilo siempre desde ese ícono: se ve a pantalla completa y guarda las canciones y los récords.</p>
+    </div>
+  </section>
+
+  <section class="pantalla" id="s-canciones" aria-labelledby="t-canciones" hidden>
+    <div class="titulo"><button type="button" class="volver" data-ir="servicio" aria-label="Volver al modo servicio">◀</button><h2 id="t-canciones">Canciones</h2></div>
+    <div class="cuerpo">
+      <p>Elegí los archivos de audio que tengas en el teléfono: MP3, M4A, WAV o FLAC. El juego los escucha y arma las notas. Quedan en el teléfono, no se suben.</p>
+      <label class="principal boton-archivo">Elegir archivos<input type="file" id="i-audio" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple></label>
+      <button type="button" class="secundario" id="b-bajar" hidden></button>
+      <form id="c-codigo"><label class="campo">¿Te pasaron un código?<input id="i-codigo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" required></label><button class="secundario">Traer las canciones</button></form>
+      <p id="c-estado" role="status"></p>
+      <div id="c-lista"></div>
+      <details id="c-faltan"><summary></summary><p>Si el tema se llama igual, el juego lo reconoce y lo pone en su disco.</p><div></div></details>
+      <details><summary>Llevar todo a otro teléfono</summary>
+        <p>Guardá canciones, notas y récords en un solo archivo, mandalo al otro teléfono y abrilo ahí desde esta misma pantalla.</p>
+        <button type="button" class="secundario" id="b-exportar">Guardar todo en un archivo</button>
+        <label class="secundario boton-archivo">Abrir un archivo guardado<input type="file" id="i-paquete"></label>
+      </details>
+    </div>
+  </section>
+
+  <section class="pantalla" id="s-grabado" aria-labelledby="t-grabado" hidden>
+    <div class="cuerpo centrado">
+      <h2 id="t-grabado">Tu versión</h2>
+      <p id="r-texto"></p>
+      <button type="button" class="principal" id="r-guardar">Guardar</button>
+      <button type="button" class="secundario" id="r-otra">Grabar de nuevo</button>
+      <button type="button" class="secundario" id="r-descartar">Descartar</button>
+    </div>
+  </section>
+</main>
 
 <dialog id="d-pausa" aria-labelledby="t-pausa">
   <h2 id="t-pausa">Pausa</h2>
   <p id="p-tema"></p>
-  <button class="principal" id="p-seguir" autofocus>Seguir</button>
-  <button class="secundario" id="p-otra">Empezar de nuevo</button>
-  <button class="secundario" id="p-salir">Salir a la lista</button>
+  <button type="button" class="principal" id="p-seguir" autofocus>Seguir</button>
+  <button type="button" class="secundario" id="p-otra">Empezar de nuevo</button>
+  <button type="button" class="secundario" id="p-salir">Salir a la lista</button>
 </dialog>
 
-<dialog id="d-final" aria-labelledby="t-final">
-  <img id="f-foto" alt="" hidden>
-  <h2 id="t-final"></h2>
-  <p id="f-tema"></p>
-  <p id="f-estrellas" role="img"></p>
-  <dl id="f-datos"></dl>
-  <p id="f-fecha" hidden></p>
-  <div id="f-ajuste" hidden><p></p><button class="secundario" id="b-ajustar">Corregir sincronía</button></div>
-  <button class="principal" id="f-otra" autofocus>Otra vez</button>
-  <button class="secundario" id="f-lista">Volver a la lista</button>
+<dialog id="d-cartel" aria-labelledby="a-texto">
+  <p id="a-texto"></p>
+  <button type="button" class="principal" id="a-listo" autofocus>Bueno</button>
 </dialog>
 
-<dialog id="d-grabado" aria-labelledby="t-grabado">
-  <h2 id="t-grabado">Tu versión</h2>
-  <p id="r-texto"></p>
-  <button class="principal" id="r-guardar">Guardar</button>
-  <button class="secundario" id="r-otra">Grabar de nuevo</button>
-  <button class="secundario" id="r-descartar">Descartar</button>
-</dialog>
+<div id="tubo" aria-hidden="true"></div>
 
-<dialog id="d-canciones" class="hoja" aria-labelledby="t-canciones">
-  <div class="barra"><h2 id="t-canciones">Canciones</h2><button type="button" class="cerrar" data-cerrar>Listo</button></div>
-  <p>Elegí los archivos de audio que tengas en el teléfono: MP3, M4A, WAV o FLAC. El juego los escucha y arma las notas. Quedan en el teléfono, no se suben.</p>
-  <label class="principal boton-archivo">Elegir archivos<input type="file" id="i-audio" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple></label>
-  <button type="button" class="secundario" id="b-bajar" hidden></button>
-  <form id="c-codigo"><label class="campo">¿Te pasaron un código?<input id="i-codigo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" required></label><button class="secundario">Traer las canciones</button></form>
-  <p id="c-estado" role="status"></p>
-  <div id="c-lista"></div>
-  <details id="c-faltan"><summary></summary><p>Si el tema se llama igual, el juego lo reconoce y lo pone en su disco.</p><div></div></details>
-  <details><summary>Llevar todo a otro teléfono</summary>
-    <p>Guardá canciones, notas y récords en un solo archivo, mandalo al otro teléfono y abrilo ahí desde esta misma pantalla.</p>
-    <button type="button" class="secundario" id="b-exportar">Guardar todo en un archivo</button>
-    <label class="secundario boton-archivo">Abrir un archivo guardado<input type="file" id="i-paquete"></label>
-  </details>
-</dialog>
-
-<dialog id="d-ajustes" class="hoja" aria-labelledby="t-ajustes">
-  <div class="barra"><h2 id="t-ajustes">Ajustes</h2><button type="button" class="cerrar" data-cerrar>Listo</button></div>
-  <h3>Foto del emblema</h3>
-  <p>Queda en este teléfono, en blanco y negro como la gráfica del disco.</p>
-  <label class="secundario boton-archivo">Elegir foto<input type="file" id="i-foto" accept="image/*"></label>
-  <button type="button" class="secundario" id="b-quitar-foto" hidden>Quitar la foto</button>
-  <p id="a-estado" role="status"></p>
-  <h3><label for="i-ajuste">Sincronía</label></h3>
-  <p>Si las púas llegan antes que el sonido, subí el valor. Con auriculares Bluetooth suele hacer falta.</p>
-  <div class="deslizar"><input type="range" id="i-ajuste" min="-150" max="350" step="5"><output id="o-ajuste" for="i-ajuste"></output></div>
-</dialog>
-
-<script src="js/analisis.js?v=6"></script>
-<script src="js/demo.js?v=6"></script>
-<script src="js/catalogo.js?v=6"></script>
-<script src="js/motor.js?v=6"></script>
-<script src="js/almacen.js?v=6"></script>
-<script src="js/musica.js?v=6"></script>
-<script src="js/escena.js?v=6"></script>
-<script src="js/juego.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/analisis.js?v=7"></script>
+<script src="js/demo.js?v=7"></script>
+<script src="js/catalogo.js?v=7"></script>
+<script src="js/motor.js?v=7"></script>
+<script src="js/almacen.js?v=7"></script>
+<script src="js/musica.js?v=7"></script>
+<script src="js/letra.js?v=7"></script>
+<script src="js/records.js?v=7"></script>
+<script src="js/pantalla.js?v=7"></script>
+<script src="js/arte.js?v=7"></script>
+<script src="js/maquina.js?v=7"></script>
+<script src="js/escena.js?v=7"></script>
+<script src="js/atraccion.js?v=7"></script>
+<script src="js/fondos.js?v=7"></script>
+<script src="js/juego.js?v=7"></script>
+<script src="js/sonidos.js?v=7"></script>
+<script src="js/nombre.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -42,7 +42,7 @@
     avanzar(t) {
       const dt = this.t === -Infinity ? 0 : Math.max(0, t - this.t); this.t = t;
       if (this.enSolo) { this.energia = Math.max(0, this.energia - dt * DRENAJE); if (!this.energia) this.enSolo = false; }
-      for (const c of [...this.activas.keys()]) this.sumarLarga(c, t);
+      if (this.activas.size) for (const c of [...this.activas.keys()]) this.sumarLarga(c, t);
       let perdidas = 0;
       while (this.desde < this.notas.length && this.notas[this.desde].t < t - this.ventana) {
         const n = this.notas[this.desde++];
