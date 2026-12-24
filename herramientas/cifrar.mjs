@@ -12,7 +12,7 @@ const hechos = existsSync(P + 'hechos.json') ? JSON.parse(readFileSync(P + 'hech
 async function sumar(ruta) { // si el archivo no cambió, se conserva el que ya estaba publicado
   const d = readFileSync(ruta), h = createHash('sha256').update(d).digest('hex'); if (!hechos[h] || !existsSync(S + hechos[h])) { hechos[h] = randomBytes(8).toString('hex') + '.bin'; await cifrar(hechos[h], d); } usados.add(hechos[h]); return { archivo: hechos[h], bytes: d.length };
 }
-const canciones = []; for (const { mp3, titulo, banda = 'Killertrip', disco, lufs } of JSON.parse(readFileSync(P + 'canciones.json', 'utf8'))) canciones.push({ id: 'web-' + mp3.replace(/\W/g, ''), titulo, banda, disco, volumen: +Math.min(1, 10 ** ((-14 - lufs) / 20)).toFixed(3), remoto: { ...await sumar(P + 'canciones/' + mp3), tipo: 'audio/mpeg' } });
+const canciones = []; for (const { mp3, titulo, banda = 'Killertrip', disco, lufs } of JSON.parse(readFileSync(P + 'canciones.json', 'utf8'))) canciones.push({ id: 'web-' + mp3.replace(/\W/g, ''), orden: canciones.length, titulo, banda, disco, volumen: +Math.min(1, 10 ** ((-14 - lufs) / 20)).toFixed(3), remoto: { ...await sumar(P + 'canciones/' + mp3), tipo: 'audio/mpeg' } });
 const fotos = {}; for (const f of readdirSync(P + 'listas')) fotos[f.replace('.jpg', '')] = await sumar(P + 'listas/' + f);
 await cifrar('indice.bin', new TextEncoder().encode(JSON.stringify({ canciones, fotos }))); writeFileSync(P + 'hechos.json', JSON.stringify(hechos)); for (const f of readdirSync(S)) if (!usados.has(f)) rmSync(S + f);
 console.log(canciones.length, 'canciones,', Object.keys(fotos).length, 'fotos,', (canciones.reduce((s, c) => s + c.remoto.bytes, 0) / 1048576).toFixed(0), 'MB');

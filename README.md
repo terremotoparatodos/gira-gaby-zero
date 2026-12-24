@@ -23,7 +23,7 @@ Sin dependencias ni compilación: se abre `index.html` con cualquier servidor es
 
 ## Sumar canciones al link
 
-`privado/` no se sube (está en `.gitignore`) y tiene los originales: `canciones/*.mp3`, `canciones.json` (título, disco y volumen en LUFS), `listas/*.jpg` (fotos) y `codigo.txt` (el código del link).
+`privado/` no se sube (está en `.gitignore`) y tiene los originales: `canciones/*.mp3`, `canciones.json` (título, disco y volumen en LUFS, en el orden de la lista), `listas/*.jpg` (fotos) y `codigo.txt` (el código del link).
 
 1. Copiar el MP3 a `privado/canciones/` y agregarlo en `privado/canciones.json`.
 2. `node herramientas/cifrar.mjs`: cifra solo lo nuevo y actualiza el índice.

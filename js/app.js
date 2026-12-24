@@ -14,11 +14,13 @@
   const margen = () => { const s = getComputedStyle($('#margenes')); return { arriba: parseFloat(s.paddingTop), der: parseFloat(s.paddingRight), abajo: parseFloat(s.paddingBottom), izq: parseFloat(s.paddingLeft) }; };
 
   // ---------- Inicio ----------
+  const grupo = c => [c.banda, c.disco].filter(Boolean).join(' · ') || 'Otras canciones';
   function pintarLista() {
-    $('#lista').replaceChildren(...canciones.map(c => {
+    let g = null; $('#lista').replaceChildren(...canciones.flatMap(c => {
       const r = nuevo('input', { type: 'radio', name: 'tema', value: c.id, checked: c.id === cancion().id }), n = mejor(c), e = nuevo('span', { className: 'est', textContent: n ? estrellas(n) : '' }); if (n) { e.setAttribute('role', 'img'); e.setAttribute('aria-label', n + ' de 5 estrellas'); }
       r.onchange = () => { sel = c.id; Almacen.anotar('sel', sel); pintarNiveles(); };
-      return nuevo('label', {}, r, nuevo('b', { textContent: c.titulo }), nuevo('small', { textContent: [c.banda, c.disco].filter(Boolean).join(' · ') }), e);
+      r.setAttribute('aria-label', `${c.titulo}, ${grupo(c)}`); const fila = nuevo('label', {}, r, nuevo('b', { textContent: c.titulo }), e);
+      if (grupo(c) === g) return [fila]; g = grupo(c); return [nuevo('h3', { textContent: g }), fila];
     }));
     pintarNota(); pintarNiveles();
   }
@@ -166,7 +168,7 @@
   }
 
   const pintarTodo = () => { pintarLista(); pintarCanciones(); pintarGira(); };
-  async function leerCanciones() { const hay = new Map(canciones.map(c => [c.id, c])), l = (await Almacen.canciones()).map(c => hay.has(c.id) ? Object.assign(hay.get(c.id), c) : c), d = l.find(c => c.id === 'demo') || DEMO; canciones = [...l.filter(c => c.id !== 'demo').sort((a, b) => a.titulo.localeCompare(b.titulo, 'es')), d]; }
+  async function leerCanciones() { const hay = new Map(canciones.map(c => [c.id, c])), l = (await Almacen.canciones()).map(c => hay.has(c.id) ? Object.assign(hay.get(c.id), c) : c), d = l.find(c => c.id === 'demo') || DEMO; canciones = [...l.filter(c => c.id !== 'demo').sort((a, b) => (a.orden ?? 999) - (b.orden ?? 999) || grupo(a).localeCompare(grupo(b), 'es') || a.titulo.localeCompare(b.titulo, 'es')), d]; }
 
   // ---------- Conexiones ----------
   $('#b-tocar').onclick = () => { Juego.audio(); };   // iOS solo deja sonar si se pide dentro del toque
