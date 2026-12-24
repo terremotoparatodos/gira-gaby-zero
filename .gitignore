@@ -1,0 +1,10 @@
+# Nunca se publica música: las canciones se cargan en cada teléfono.
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.ogg
+*.gira
+pruebas/tmp/
+.claude/
+__pycache__/
