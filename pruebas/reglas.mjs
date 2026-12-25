@@ -19,7 +19,24 @@ const { Partida } = Motor, nivel = { ventana: 0.1 };
   assert(!de().some(x => x.casa)); assert.equal(Records.puesto(c, 'facil', 1), 0, 'empatar con el último no alcanza'); assert.equal(Records.anotar(c, 'facil', { puntos: 1, fecha: 11 }), null); assert.equal(Records.puesto(c, 'facil', 2), 10); assert.equal(Records.puesto(c, 'facil', 999), 1);
   assert(Records.tabla(c, 'normal').every(x => x.casa), 'cada nivel tiene su tabla'); assert.deepEqual(Records.recientes([c], 2), ['N10', 'N9']); assert.equal(Records.general([c]).length, 10);
   assert.equal(Records.unir(c.tablas, structuredClone(c.tablas)).facil.length, 10, 'unir dos copias no repite'); assert.equal(Records.unir({ facil: [{ puntos: 5, fecha: 1 }] }, { facil: [{ puntos: 9, fecha: 2 }], normal: [{ puntos: 1, fecha: 3 }] }).facil[0].puntos, 9); }
-{ const v = { id: 'v', banda: 'Roll', records: { facil: { puntos: 5000 } } }; assert(Records.tabla(v, 'facil').some(x => x.nombre === Records.ANONIMO && x.puntos === 5000), 'un récord de la versión anterior no se pierde'); }
+{ const v = { id: 'web-v', banda: 'Roll', records: { facil: { puntos: 5000, estrellas: 3 } }, tablas: { normal: [{ nombre: 'YO', puntos: 700, fecha: 5 }] } }; Records.adoptar(v, true); const t = Records.tabla(v, 'facil').filter(x => !x.casa); assert.deepEqual(t.map(x => [x.nombre, x.puntos]), [[Records.ANONIMO, 5000]], 'un récord de la versión anterior no se pierde');
+  assert.equal(Records.pendientes([v]).length, 2, 'y queda para mandar'); assert(Records.pendientes([v]).every(p => /^[0-9a-f]{32}$/.test(p.x.id))); Records.adoptar(v, false); assert.equal(Records.pendientes([v]).length, 2); }
+// La tabla de todos: se juntan los puntajes del servidor con los de este teléfono que faltan mandar.
+{ const c = { id: 'web-t', banda: 'ZERO', records: {} }, fila = (id, nombre, puntos, fecha = 1) => [id, nombre, puntos, .9, 10, 4, fecha], mios = () => Records.tabla(c, 'facil').filter(x => !x.casa).map(x => x.nombre + x.puntos);
+  Records.compartir({ 'web-t': { facil: [fila('a', 'ANA', 900), fila('b', 'BETO', 800)] } }, { 'web-t': [20000, 30000, 40000] }); assert.deepEqual(mios(), ['ANA900', 'BETO800']); assert.equal(Records.primero(c, 'facil'), 20000); assert.equal(Records.primero(c, 'dificil'), 40000);
+  const x = Records.anotar(c, 'facil', { puntos: 850, fecha: 9 }); assert.equal(Records.lugar(c, 'facil', x) > 0, true); assert.deepEqual(mios(), ['ANA900', 'ANÓNIMO850', 'BETO800']); x.nombre = 'YO'; assert.equal(Records.pendientes([c]).length, 1);
+  // Llegó al servidor pero todavía no se anotó acá: no aparece dos veces.
+  Records.compartir({ 'web-t': { facil: [fila('a', 'ANA', 900), fila(x.id, 'YO', 850, 9), fila('b', 'BETO', 800)] } }, {}); assert.deepEqual(mios(), ['ANA900', 'YO850', 'BETO800']); x.enviado = 'YO'; assert.deepEqual(mios(), ['ANA900', 'YO850', 'BETO800']); assert.equal(Records.pendientes([c]).length, 0); assert.equal(Records.lugar(c, 'facil', x) > 0, true);
+  // Si en el servidor se borró, acá tampoco se ve, pero el nombre se sigue ofreciendo.
+  Records.compartir({}, {}); assert.deepEqual(mios(), []); assert.deepEqual(Records.recientes([c]), ['YO']); assert.equal(Records.lugar(c, 'facil', x), 0);
+  // Con diez mejores de otros teléfonos no se entra, y no queda nada para mandar.
+  Records.compartir({ 'web-t': { facil: Array.from({ length: 10 }, (_, i) => fila('z' + i, 'N' + i, 5000 + i)) } }, {}); assert.equal(Records.puesto(c, 'facil', 5000), 0); assert.equal(Records.anotar(c, 'facil', { puntos: 4000 }), null); assert.equal(Records.puesto(c, 'facil', 5001) > 0, true); assert.equal(Records.general([c])[0].puntos, 5009, 'diez puntajes de verdad sacan a todos los de fábrica');
+  const y = Records.anotar(c, 'facil', { puntos: 6000 }); Records.quitar(c, 'facil', y); assert.equal(Records.pendientes([c]).length, 0);
+  // Lo propio (notas grabadas o canciones del teléfono) no se comparte.
+  const mia = { id: '3f1c-mia', banda: '', records: {}, tablas: {} }; Records.anotar(mia, 'facil', { puntos: 100 }); Records.anotar(c, 'propia', { puntos: 100 }); assert.equal(Records.pendientes([c, mia]).length, 0); assert.equal(Records.compartible(mia, 'facil'), false);
+  // Los nombres que llegan de afuera se limpian igual que los de acá.
+  Records.compartir({ 'web-t': { normal: [fila('q', '<img src=x onerror=1>', 5)] } }, {}); assert.equal(Records.tabla(c, 'normal').find(r => !r.casa).nombre, 'IMG SRCX O'); Records.compartir({}, {}); }
+assert.equal(Records.limpiar('D’Angelo–“x”'), "D'ANGELO-X");
 assert.equal(Records.limpiar('  papá   zero <b>2026'), 'PAPÁ ZERO'); assert.equal(Records.limpiar('Ñandú ★♥♪'), 'ÑANDÚ ★♥♪'); assert.equal(Records.limpiar('😀«»_´'), '');
 // Todo lo que se muestra tiene dibujo en la letra de la máquina.
 { const falta = (t, de) => { const f = [...new Set(t)].filter(l => !/\s/.test(l) && !Letra.tiene(l)); assert.deepEqual(f, [], 'sin dibujo en ' + de); };

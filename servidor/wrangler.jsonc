@@ -1,0 +1,30 @@
+{
+  // Tabla de récords compartida. Un solo Durable Object (SQLite, plan gratuito).
+  "name": "gira-gaby-zero-records",
+  "send_metrics": false,
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TABLA",
+        "class_name": "Tabla"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Tabla"
+      ]
+    }
+  ],
+  "vars": {
+    "ORIGENES": "https://terremotoparatodos.github.io",
+    "LLAVE_SHA256": "bc4374c617f92f361f5599b506940882e6a444a7e822a9871fb46e08cf6bfeb7",
+    "ADMIN_SHA256": "8f02dab85604fa760ba9bd65bc10db7c851ab38c32e9e5e2849f97f226847a6f"
+  }
+}

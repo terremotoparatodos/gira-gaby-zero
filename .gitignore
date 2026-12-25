@@ -9,3 +9,4 @@ pruebas/tmp/
 .claude/
 __pycache__/
 privado/
+.wrangler/

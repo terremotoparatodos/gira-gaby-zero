@@ -97,7 +97,7 @@
   function avisar(txt, ms = 1600) { Escena.avisar(txt, ms); $('#aviso').textContent = txt; }
   async function tocar(grabando = false) {
     if (ocupado) return; ocupado = true; Juego.audio(); Sonidos.tocar('empezar'); const c = cancion(), clave = grabando ? 'propia' : nivel, mio = ++turno, sigue = () => mio === turno, desde = performance.now();
-    ir('juego'); Escena.avisar(''); Fondos.entrar(lienzo, margen, 'carga', { titulo: c.titulo, avance: null, texto: 'REBOBINANDO LA CINTA' });
+    ir('juego'); Nube.sincronizar(); Escena.avisar(''); Fondos.entrar(lienzo, margen, 'carga', { titulo: c.titulo, avance: null, texto: 'REBOBINANDO LA CINTA' });
     try {
       const bajando = v => { if (sigue()) Fondos.poner({ texto: 'BAJANDO EL TEMA', avance: v }); };
       await traer(c, bajando); if (!sigue()) return; Fondos.poner({ texto: 'REBOBINANDO LA CINTA', avance: null });
@@ -115,10 +115,10 @@
   // ---------- Puntaje, nombre y tabla ----------
   let apurar = null;
   async function terminar(c, clave, p, auto) {
-    const mio = ++turno, puntos = Math.round(p.puntos), antes = total(), n = p.estrellas, viejo = c.records[clave], puesto = auto ? 0 : Records.puesto(c, clave, puntos); let renglon = null; ocupado = false;
+    const mio = ++turno, puntos = Math.round(p.puntos), antes = total(), n = p.estrellas, viejo = c.records[clave]; let renglon = null, puesto = 0; ocupado = false;
     if (!auto && puntos > 0) {   // se guarda ya, sin nombre: si cierran el juego acá, el puntaje no se pierde
       renglon = Records.anotar(c, clave, { puntos, precision: p.precision, racha: p.mejorRacha, estrellas: n, fecha: Date.now() }); ultimo = puntos;
-      c.records[clave] = { puntos: Math.max(puntos, viejo?.puntos || 0), estrellas: Math.max(n, viejo?.estrellas || 0), precision: Math.max(p.precision, viejo?.precision || 0), racha: Math.max(p.mejorRacha, viejo?.racha || 0) }; await guardarPuntajes(c).catch(console.warn);
+      c.records[clave] = { puntos: Math.max(puntos, viejo?.puntos || 0), estrellas: Math.max(n, viejo?.estrellas || 0), precision: Math.max(p.precision, viejo?.precision || 0), racha: Math.max(p.mejorRacha, viejo?.racha || 0) }; Nube.retener(renglon); await guardarPuntajes(c).catch(console.warn); Nube.sincronizar();
     }
     if (mio !== turno) return; ir('final'); Fondos.entrar(lienzo, margen, 'final', { estrellas: n }); Sonidos.tocar(n >= 4 ? 'aplauso5' : n >= 2 ? 'aplauso3' : 'aplauso1');
     $('#t-final').textContent = FRASES[n]; $('#f-tema').textContent = `${c.titulo} · ${NIVELES[clave].nombre}`; $('#f-estrellas').replaceChildren(...'★★★★★'.split('').map(e => nuevo('span', { textContent: e }))); $('#f-estrellas').setAttribute('aria-label', n + ' de 5 estrellas');
@@ -130,7 +130,9 @@
     await pausa(500); for (let i = 0; i < n; i++) { if (!sigue()) return; $('#f-estrellas').children[i].className = 'on'; Sonidos.tocar('estrella'); await pausa(240); }
     for (const x of filas) { if (!sigue()) return; await contar(x, x === filas[0] ? 900 : 320, () => ya || !sigue()); }
     if (!sigue()) return; apurar = null;
-    if (puesto === 1) { $('#f-record').hidden = false; $('#f-record').className = 'arco'; $('#f-record').textContent = '¡Récord nuevo!'; } else if (!auto && puntos > 0 && !puesto) { $('#f-record').hidden = false; $('#f-record').className = ''; $('#f-record').textContent = `Para entrar en la tabla faltaron ${Escena.miles(Records.tabla(c, clave)[Records.PUESTOS - 1].puntos - puntos + 1)} puntos`; }
+    // Mientras contaba llegó la tabla de todos: recién ahora se sabe el puesto.
+    if (renglon) { puesto = Records.lugar(c, clave, renglon); if (!puesto) { Records.quitar(c, clave, renglon); renglon = null; Nube.retener(null); b.textContent = 'Seguir'; await guardarPuntajes(c).catch(console.warn); if (!sigue()) return; } }
+    if (puesto === 1) { $('#f-record').hidden = false; $('#f-record').className = 'arco'; $('#f-record').textContent = '¡Récord nuevo!'; } else if (!auto && puntos > 0 && !puesto) { $('#f-record').hidden = false; $('#f-record').className = ''; const x = Records.tabla(c, clave)[Records.PUESTOS - 1].puntos - puntos + 1; $('#f-record').textContent = `Para entrar en la tabla ${x === 1 ? 'faltó 1 punto' : `faltaron ${Escena.miles(x)} puntos`}`; }
     if (f) { $('#f-fecha').hidden = false; $('#f-fecha').textContent = `¡Se abrió una fecha de la gira! ${f.anio}: ${f.titulo}`; }
     if (d) { $('#f-ajuste').hidden = false; $('#b-ajustar').hidden = false; $('#f-ajuste p').textContent = `Tocaste casi siempre ${Math.round(Math.abs(d) * 1000)} ms ${d > 0 ? 'tarde' : 'temprano'}. Puede ser el retraso del sonido.`; $('#b-ajustar').onclick = () => { fijarAjuste(ajuste + d); Sonidos.tocar('elegir'); $('#f-ajuste p').textContent = 'Listo, sincronía corregida.'; $('#b-ajustar').hidden = true; }; }
     b.disabled = false; cambio = performance.now(); b.classList.toggle('arco', !!renglon); b.focus({ preventScroll: true });
@@ -140,15 +142,22 @@
   }
   function pedirNombre(c, clave, renglon, puesto) {
     $('#t-nombre').textContent = puesto === 1 ? '¡Primer puesto!' : '¡Entraste en la tabla!'; $('#n-puesto').textContent = `${puesto}º puesto\n${Escena.miles(renglon.puntos)} puntos`; ir('nombre'); Sonidos.tocar('tabla');
-    Nombre.abrir({ recientes: Records.recientes(canciones), alTerminar: async n => { renglon.nombre = n; Sonidos.tocar('listo'); verTabla(c, clave, renglon, true); await guardarPuntajes(c).catch(e => { console.error(e); cartel('No se pudo guardar el nombre en este teléfono.'); }); } });
+    Nombre.abrir({ recientes: Records.recientes(canciones), alTerminar: async n => { renglon.nombre = n; Nube.retener(null); Sonidos.tocar('listo'); verTabla(c, clave, renglon, true); await guardarPuntajes(c).catch(e => { console.error(e); cartel('No se pudo guardar el nombre en este teléfono.'); }); Nube.sincronizar(); } });
   }
   const COLORES = ['#fff', '#ffee00', '#ffaa00', '#ff6600', '#ff4433', '#ff55aa', '#00ddff', '#3399ff', '#22ee33', '#aaaabb'];
   function verTabla(c, clave, renglon, despues) {
     const hay = Object.keys(NIVELES).filter(k => k !== 'propia' || c.grabada); $('#b-tema').textContent = c.titulo + (despues ? ` · ${NIVELES[clave].nombre}` : '');
     $('#b-niveles').hidden = !!despues; $('#b-niveles').replaceChildren(...hay.map(k => { const b = nuevo('button', { type: 'button', className: 'chico', textContent: NIVELES[k].nombre }); b.setAttribute('aria-pressed', k === clave); b.onclick = () => { Sonidos.tocar('mover'); verTabla(c, k, null, false); }; return b; }));
-    $('#b-lista').replaceChildren(...Records.tabla(c, clave).map((r, i) => { const l = nuevo('li', { className: r === renglon ? 'nueva' : '' }, nuevo('span', { textContent: `${i + 1}º` }), nuevo('span', { textContent: Escena.miles(r.puntos) }), nuevo('span', { textContent: r.nombre })); l.style.setProperty('--c', COLORES[i]); l.style.setProperty('--i', i); return l; }));
+    viendo = { c, clave, renglon }; pintarTabla(true);
     $('#b-otra').textContent = despues ? 'Otra vez' : '¡A tocar!'; $('#b-lista-temas').textContent = despues ? 'Elegir otro tema' : 'Volver'; $('#b-otra').onclick = () => { if (!despues) { nivel = clave; Almacen.anotar('nivel', nivel); } tocar(); }; if (donde !== 'tabla') ir('tabla');
   }
+  // Al abrirla entran todos los renglones. Después, solo los que lleguen de otro teléfono.
+  let viendo = null, filas = new Set();
+  function pintarTabla(entera) {
+    const { c, clave, renglon } = viendo, l = Records.tabla(c, clave), quien = r => r.id || r.nombre, antes = filas; filas = new Set(l.map(quien)); $('#b-estado').textContent = Nube.estado(c, clave);
+    $('#b-lista').replaceChildren(...l.map((r, i) => { const f = nuevo('li', { className: [renglon && quien(r) === renglon.id && 'nueva', !entera && antes.has(quien(r)) && 'quieta'].filter(Boolean).join(' ') }, nuevo('span', { textContent: `${i + 1}º` }), nuevo('span', { textContent: Escena.miles(r.puntos) }), nuevo('span', { textContent: r.nombre })); f.style.setProperty('--c', COLORES[i]); f.style.setProperty('--i', entera ? i : 0); return f; }));
+  }
+  function llegaronRecords() { if (donde === 'tabla') pintarTabla(false); else if (Atraccion.activa()) Atraccion.actualizar(vidriera()); }
   function finGrabar(t) { tomas = [...t].sort((a, b) => a.t - b.t); $('#r-texto').textContent = tomas.length ? `Grabaste ${tomas.length} notas de ${cancion().titulo}.` : 'No tocaste ninguna nota.'; $('#r-guardar').hidden = !tomas.length; ocupado = false; ir('grabado'); }
 
   // ---------- Canciones ----------
@@ -190,7 +199,7 @@
       await Almacen.guardar(v?.remoto?.archivo === n.remoto.archivo ? { ...v, ...n } : { ...n, archivo: null, records: v?.records || {}, tablas: v?.tablas || {} });
     }
     for (const c of hay.values()) if (c.remoto && !x.canciones.some(n => n.id === c.id)) await Almacen.borrar(c.id);   // lo que se sacó de la web también se va del teléfono
-    await Almacen.anotar('codigo', Musica.limpiar(codigo)); await leerCanciones(); return x;
+    await Almacen.anotar('codigo', Musica.limpiar(codigo)); await leerCanciones(); Nube.conectar(x.records); return x;
   }
   async function traerFotos(lista) {
     const antes = await Almacen.leer('fotos') || {}, ahora = {};
@@ -209,19 +218,19 @@
   }
 
   async function exportar() {
-    decir('Preparando el archivo…'); const b = await Almacen.empaquetar(canciones.filter(c => c.archivo || c.id === 'demo'), { ajuste, foto }), f = new File([b], 'gira-gaby-zero.gira', { type: 'application/octet-stream' });
+    decir('Preparando el archivo…'); const b = await Almacen.empaquetar(canciones.filter(c => c.archivo || c.id === 'demo'), { ajuste, foto, version: 8 }), f = new File([b], 'gira-gaby-zero.gira', { type: 'application/octet-stream' });
     try { if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); decir('Listo.'); return; } } catch (e) { if (e.name === 'AbortError') { decir(''); return; } console.warn(e); }
     const u = URL.createObjectURL(b), a = nuevo('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); decir('Archivo guardado en Descargas.');
   }
   async function importar(a) {
-    decir('Abriendo el archivo…'); try { const x = await Almacen.desempaquetar(a); for (const c of x.canciones) { const v = canciones.find(y => y.id === c.id); if (v) { c.records = { ...c.records, ...v.records }; c.tablas = Records.unir(c.tablas, v.tablas); } await Almacen.guardar(c); } await guardarPuntajes(...x.canciones); await leerCanciones(); decir(`Listo: ${x.canciones.filter(c => c.archivo).length} canciones.`); pintarTodo(); }
+    decir('Abriendo el archivo…'); try { const x = await Almacen.desempaquetar(a); for (const c of x.canciones) { Records.adoptar(c, !(x.ajustes.version >= 8)); const v = canciones.find(y => y.id === c.id); if (v) { c.records = { ...c.records, ...v.records }; c.tablas = Records.unir(c.tablas, v.tablas); } await Almacen.guardar(c); } await guardarPuntajes(...x.canciones); await leerCanciones(); decir(`Listo: ${x.canciones.filter(c => c.archivo).length} canciones.`); pintarTodo(); Nube.sincronizar(); }
     catch (e) { console.error(e); decir('Ese archivo no se pudo abrir. Tiene que ser el que termina en .gira.'); }
   }
 
   // ---------- Modo servicio ----------
   function fijarAjuste(v) { ajuste = Math.max(-0.15, Math.min(0.35, Math.round(v * 200) / 200)); Almacen.anotar('ajuste', ajuste); $('#i-ajuste').value = ajuste * 1000; $('#o-ajuste').textContent = Math.round(ajuste * 1000) + ' ms'; }
   function fijarSonidos(si) { Sonidos.prender(si); $('#b-sonidos').textContent = si ? 'Prendidos' : 'Apagados'; $('#b-sonidos').setAttribute('aria-pressed', si); }
-  async function deCero() { for (const c of canciones) { c.records = {}; c.tablas = {}; } await guardarPuntajes(...canciones); ultimo = 0; Sonidos.tocar('volver'); pintarTodo(); }
+  async function deCero() { await Nube.olvidarme(); for (const c of canciones) { c.records = {}; c.tablas = {}; } await guardarPuntajes(...canciones); ultimo = 0; Sonidos.tocar('volver'); pintarTodo(); Nube.sincronizar(); }
 
   const pintarTodo = () => { pintarLista(); pintarCanciones(); pintarGira(); if (Atraccion.activa()) Atraccion.actualizar(vidriera()); };
   async function leerCanciones() { const hay = new Map(canciones.map(c => [c.id, c])), l = (await Almacen.canciones()).map(c => hay.has(c.id) ? Object.assign(hay.get(c.id), c) : c), d = l.find(c => c.id === 'demo') || DEMO; for (const c of [...l, d]) if (puntajes[c.id]) Object.assign(c, puntajes[c.id]); canciones = [...l.filter(c => c.id !== 'demo').sort((a, b) => (a.orden ?? 999) - (b.orden ?? 999) || grupo(a).localeCompare(grupo(b), 'es') || a.titulo.localeCompare(b.titulo, 'es')), d]; }
@@ -230,7 +239,7 @@
   $('#b-ficha').onclick = async () => { if (!Atraccion.activa()) return; Juego.audio(); Sonidos.tocar('ficha'); Atraccion.ficha(); const mio = ++turno; await esperar(620); if (mio !== turno || donde !== 'portada') return; pintarLista(); ir('temas'); };
   $('#b-tocar').onclick = () => { Juego.audio(); };   // iOS solo deja sonar si se pide dentro del toque
   $('#elegir').onsubmit = e => { e.preventDefault(); tocar(); };
-  $('#b-records').onclick = () => { Sonidos.tocar('elegir'); verTabla(cancion(), nivel, null, false); };
+  $('#b-records').onclick = () => { Sonidos.tocar('elegir'); verTabla(cancion(), nivel, null, false); Nube.sincronizar(); };
   $('#b-gira').onclick = () => { Sonidos.tocar('elegir'); ir('gira'); pintarGira(); };
   $('#b-servicio').onclick = () => { Sonidos.tocar('elegir'); fijarAjuste(ajuste); ir('servicio'); };
   $('#b-canciones').onclick = () => { Sonidos.tocar('elegir'); decir(''); pintarCanciones(); ir('canciones'); };
@@ -245,7 +254,7 @@
   $('#i-paquete').onchange = async e => { if (e.target.files[0]) await importar(e.target.files[0]); e.target.value = ''; };
   $('#i-ajuste').oninput = e => fijarAjuste(e.target.value / 1000);
   $('#b-sonidos').onclick = () => { fijarSonidos(!Sonidos.prendidos); Almacen.anotar('sonidos', Sonidos.prendidos); Sonidos.tocar('elegir'); };
-  conSeguro('Borrar récords y estrellas', 'Tocá otra vez: se borra todo', async b => { await deCero(); b.textContent = 'Listo, todo en cero'; }, $('#b-cero'));
+  conSeguro('Borrar mis récords y estrellas', 'Tocá otra vez: se borra lo tuyo', async b => { await deCero(); b.textContent = 'Listo, todo en cero'; }, $('#b-cero'));
   $('#b-exportar').onclick = exportar; $('#b-bajar').onclick = bajarTodas;
   $('#c-codigo').onsubmit = async e => { e.preventDefault(); decir('Buscando tus canciones…'); try { const x = await entrar($('#i-codigo').value); decir(`Listo: ${x.canciones.length} canciones.`); pintarTodo(); traerFotos(x.fotos); } catch (x) { console.error(x); decir(x.name === 'OperationError' ? 'Ese código no es. Fijate en el link que te pasaron.' : 'No se pudo conectar. Probá otra vez.'); } };
   addEventListener('hashchange', () => location.reload());
@@ -266,6 +275,7 @@
 
   // ---------- Arranque ----------
   forma = comoEsta(); medidas(); const guarda = await Almacen.abrir(); puntajes = await Almacen.leer('puntajes') || {}; await leerCanciones();
+  await Nube.abrir({ canciones: () => canciones, guardar: guardarPuntajes, alCambiar: llegaronRecords, mirando: () => ['juego', 'nombre'].includes(donde) ? null : ['portada', 'tabla'].includes(donde) });
   sel = await Almacen.leer('sel') || canciones[0].id; nivel = await Almacen.leer('nivel') || 'facil'; ajuste = await Almacen.leer('ajuste') || 0; foto = await Almacen.leer('foto') || null; fijarSonidos(await Almacen.leer('sonidos') ?? true);
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); $('#pista-ios').hidden = !ios || navigator.standalone === true;
   const codigo = new URLSearchParams(location.hash.slice(1)).get('c') || await Almacen.leer('codigo');

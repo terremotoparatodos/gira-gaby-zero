@@ -1,5 +1,5 @@
 /* Todo se mide en puntos de la máquina: --p es un punto, --d es un punto de la pantalla real. Los fija js/app.js. */
-@font-face { font-family: Fichin; src: url('letra.woff2?v=7') format('woff2'); font-display: block; }
+@font-face { font-family: Fichin; src: url('letra.woff2?v=8') format('woff2'); font-display: block; }
 :root {
   --blanco: #fff; --crema: #ffeecc; --gris: #aaaabb; --plomo: #666677; --carbon: #2c2c38; --noche: #111119; --rojo: #ff2211; --sangre: #aa0000; --vino: #55000b; --brasa: #28000a;
   --amarillo: #ffee00; --oro: #ffaa00; --naranja: #ff6600; --cian: #00ddff; --azul: #0077ff; --verde: #22ee33;
@@ -118,13 +118,15 @@ button:disabled { opacity: .35; pointer-events: none; }
 
 /* ---------- Tabla ---------- */
 #s-tabla .cuerpo { display: flex; flex-direction: column; justify-content: safe center; gap: calc(var(--p) * 9); }
-#s-tabla h2, #b-tema { text-align: center; }
+#s-tabla h2, #b-tema, #b-estado { text-align: center; }
+#b-estado { color: var(--gris); }
 #b-tema { font-size: var(--l15); line-height: 1.375; color: var(--cian); }
 #b-niveles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(var(--p) * 5); }
 #b-niveles .chico[aria-pressed=true] { background: var(--amarillo); color: #000; box-shadow: none; }
 #b-lista { display: grid; gap: calc(var(--p) * 1); margin: 0 auto; }
 #b-lista li { display: grid; grid-template-columns: 3ch 7ch 10ch; column-gap: 1ch; font-size: var(--lt); line-height: 2.2; color: var(--c); animation: entra .3s steps(6) both; animation-delay: calc(var(--i) * 55ms); padding: 0 calc(var(--p) * 4); }
 #b-lista span:nth-child(-n+2) { text-align: right; }
+#b-lista .quieta { animation: none; }
 #b-lista .nueva { background: var(--sangre); }
 #b-lista .nueva span { animation: arco .72s steps(1) infinite; }
 
